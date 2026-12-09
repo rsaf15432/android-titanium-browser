@@ -291,20 +291,21 @@ public class ToksDeskBridge {
     public static void syncTimezoneFromIp(Context ctx) {
         new Thread(() -> {
             try {
-                URL url = new URL("http://ip-api.com/json/?fields=status,countryCode,timezone,query");
+                URL url = new URL("https://ipwho.is/");
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                conn.setConnectTimeout(5000);
-                conn.setReadTimeout(5000);
+                conn.setConnectTimeout(6000);
+                conn.setReadTimeout(6000);
                 BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()));
                 StringBuilder sb = new StringBuilder();
                 String line;
                 while ((line = br.readLine()) != null) sb.append(line);
                 br.close();
                 JSONObject obj = new JSONObject(sb.toString());
-                if ("success".equals(obj.optString("status"))) {
-                    String tz = obj.optString("timezone", "Asia/Karachi");
-                    String cc = obj.optString("countryCode", "PK");
-                    String ip = obj.optString("query", "");
+                if (obj.optBoolean("success", false)) {
+                    JSONObject tzObj = obj.optJSONObject("timezone");
+                    String tz = tzObj != null ? tzObj.optString("id", "Asia/Karachi") : "Asia/Karachi";
+                    String cc = obj.optString("country_code", "PK");
+                    String ip = obj.optString("ip", "");
                     sActiveTimezone = tz;
                     sActiveCountry = cc;
                     sActiveIp = ip;
