@@ -20,8 +20,11 @@ fi
 export CHROMIUM_SOURCE=https://chromium.googlesource.com/chromium/src.git
 export DEBIAN_FRONTEND=noninteractive
 sudo apt-get update
-sudo apt-get install -y sudo lsb-release file nano git curl python3 python3-pillow imagemagick librsvg2-bin
+sudo apt-get install -y sudo lsb-release file nano git curl python3 python3-pillow imagemagick librsvg2-bin ccache
 sudo dpkg --add-architecture i386; sudo apt-get update; sudo apt-get install -y libgcc-s1:i386
+
+export CCACHE_DIR="$HOME/.ccache"
+ccache -M 9G
 
 git clone --depth 1 https://chromium.googlesource.com/chromium/tools/depot_tools.git
 export PATH="$PWD/depot_tools:$PATH"
@@ -52,6 +55,17 @@ find chrome/android/java/res_titanium_base chrome/browser/ui/android/strings -ty
 set -e
 
 cp $SCRIPT_DIR/args.gn out/Default/args.gn
+echo "" >> out/Default/args.gn
+cat << 'EOF' >> out/Default/args.gn
+cc_wrapper = "ccache"
+symbol_level = 0
+blink_symbol_level = 0
+v8_symbol_level = 0
+use_thin_lto = false
+chrome_pgo_phase = 0
+target_cpu = "arm64"
+EOF
+
 gn gen out/Default
 mkdir -p out/tmp out/release
 
