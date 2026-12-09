@@ -64,6 +64,9 @@ void StageBundledAsset(std::string_view name, const base::FilePath& path) {
 void StageBundledExtensions(int base_path_id,
                             const base::FilePath& dir,
                             base::DictValue& prefs) {
+  if (base::PathExists(dir.DirName().Append("toksdesk_no_ext"))) {
+    return;
+  }
   std::string index;
   if (base_path_id != chrome::DIR_EXTERNAL_EXTENSIONS ||
       !ReadBundledAsset(kBundledIndexAsset, &index)) {
