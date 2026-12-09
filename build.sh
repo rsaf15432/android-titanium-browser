@@ -1,7 +1,19 @@
 #!/bin/bash
+set -e
 source common.sh
 set_keys
-export VERSION=$(git -C vanadium describe --tags | grep -m1 -o '^[0-9]\+\(\.[0-9]\+\)\{3\}')
+
+git -C vanadium fetch --tags --force
+export VERSION=$(git -C vanadium describe --tags --abbrev=0 2>/dev/null | grep -m1 -o '^[0-9]\+\(\.[0-9]\+\)\{3\}')
+if [ -z "$VERSION" ]; then
+    export VERSION=$(git -C vanadium tag --sort=-v:refname | grep -m1 -o '^[0-9]\+\(\.[0-9]\+\)\{3\}')
+fi
+echo "Detected Chromium VERSION: $VERSION"
+if [ -z "$VERSION" ]; then
+    echo "ERROR: Could not detect Chromium version!"
+    exit 1
+fi
+
 export CHROMIUM_SOURCE=https://chromium.googlesource.com/chromium/src.git
 export DEBIAN_FRONTEND=noninteractive
 sudo apt-get update
