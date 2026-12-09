@@ -6,7 +6,6 @@ for icon in $(find chrome/android/java/res_titanium_base -type f -name '*.png');
 sed -i 's|<application |<application android:extractNativeLibs="false" |' chrome/android/java/AndroidManifest.xml
 sed -i 's|<data android:mimeType="message/rfc822"/>|<data android:mimeType="message/rfc822"/><data android:mimeType="application/pdf"/>|' chrome/android/java/AndroidManifest.xml
 sed -i '/com.google.ar.core.min_apk_version/d' third_party/arcore-android-sdk-client/AndroidManifest_basesplit.xml
-# sed -i 's|Google LLC|jqssun, Google LLC|' chrome/browser/ui/android/strings/android_chrome_strings.grd
 
 cp -r $SCRIPT_DIR/extensions/dist titanium/
 cp $SCRIPT_DIR/extensions/stage_bundled_extensions.inc titanium/dist/
@@ -17,22 +16,21 @@ sed -i 's|ReadStandaloneExtensionPrefFiles(prefs);|&StageBundledExtensions(base_
 sed -i 's|if (extension.location() == mojom::ManifestLocation::kCommandLine) {|if (extension.location() == mojom::ManifestLocation::kExternalPref) return false;\n&|' chrome/browser/extensions/extension_safety_check_utils.cc
 
 sed -i '/android_apk_or_module_srcjar_deps_common/{n;s|if (!_omit_dex) {|if (_is_base_module \&\& !_omit_dex) {|}' build/config/android/rules.gni
-sed -i '/safelyRemovePreference(prefFragment/d' titanium/chromium_src/chrome/browser/language/android/java/src/org/chromium/chrome/browser/language/settings/LanguageSettingsExt.java # language
-sed -i '/safelyRemovePreference($/{N;/PREF_JAVASCRIPT_OPTIMIZER/d}' titanium/chromium_src/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettingsExt.java # optimizer
-sed -i 's|if (!Intent\.ACTION_VIEW\.equals(intent\.getAction())) {|if (!Intent.ACTION_VIEW.equals(intent.getAction()) \|\| !android.webkit.URLUtil.isNetworkUrl(IntentHandler.getUrlFromIntent(intent))) {|' titanium/chromium_src/chrome/android/java/src/org/chromium/chrome/browser/LaunchIntentDispatcherHooks.java # scheme guard
-sed -i 's|if (urlFromIntent == null) {|if (!android.webkit.URLUtil.isNetworkUrl(urlFromIntent)) {|' titanium/chromium_src/chrome/android/java/src/org/chromium/chrome/browser/LaunchIntentDispatcherHooks.java # scheme guard
-sed -i 's|static void maybeModifyCustomTabIntents(Intent intent) {|& if (!android.webkit.URLUtil.isNetworkUrl(IntentHandler.getUrlFromIntent(intent))) { return; }|' titanium/chromium_src/chrome/android/java/src/org/chromium/chrome/browser/LaunchIntentDispatcherHooks.java # scheme guard
-sed -i 's|readBoolean(getSettingsPreferenceKey(moduleType), true)|readBoolean(getSettingsPreferenceKey(moduleType), !HomeModulesUtils.belongsToEducationalTipModule(moduleType))|' chrome/browser/magic_stack/android/java/src/org/chromium/chrome/browser/magic_stack/HomeModulesConfigManager.java # ntp
-sed -i 's|private static boolean verifyPackage(Context ctx, String pkgName, byte\[\] sha256CertDigestBytes) {|& if (true) return false; |' titanium/android_config/parser/java/src/app/titanium/config/TitaniumConfParser.java # config parser
-sed -i 's|static boolean isSupported() {|& if (android.os.Build.VERSION.SDK_INT < 31) return false;|;s|LocationManager locationManager, LocationListener listener) {|& if (android.os.Build.VERSION.SDK_INT < 31) return false;|' titanium/chromium_src/services/downstream/device/geolocation/android/java/src/org/chromium/device/geolocation/CoarseLocationRequests.java # api
-sed -i '/private static boolean isLocalNetworkAccessPermissionRequired() {/{n;s|return true;|return Build.VERSION.SDK_INT >= 37;|}' components/permissions/android/java/src/org/chromium/components/permissions/PermissionUtil.java # api
+sed -i '/safelyRemovePreference(prefFragment/d' titanium/chromium_src/chrome/browser/language/android/java/src/org/chromium/chrome/browser/language/settings/LanguageSettingsExt.java
+sed -i '/safelyRemovePreference($/{N;/PREF_JAVASCRIPT_OPTIMIZER/d}' titanium/chromium_src/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettingsExt.java
+sed -i 's|if (!Intent\.ACTION_VIEW\.equals(intent\.getAction())) {|if (!Intent.ACTION_VIEW.equals(intent.getAction()) \|\| !android.webkit.URLUtil.isNetworkUrl(IntentHandler.getUrlFromIntent(intent))) {|' titanium/chromium_src/chrome/android/java/src/org/chromium/chrome/browser/LaunchIntentDispatcherHooks.java
+sed -i 's|if (urlFromIntent == null) {|if (!android.webkit.URLUtil.isNetworkUrl(urlFromIntent)) {|' titanium/chromium_src/chrome/android/java/src/org/chromium/chrome/browser/LaunchIntentDispatcherHooks.java
+sed -i 's|static void maybeModifyCustomTabIntents(Intent intent) {|& if (!android.webkit.URLUtil.isNetworkUrl(IntentHandler.getUrlFromIntent(intent))) { return; }|' titanium/chromium_src/chrome/android/java/src/org/chromium/chrome/browser/LaunchIntentDispatcherHooks.java
+sed -i 's|readBoolean(getSettingsPreferenceKey(moduleType), true)|readBoolean(getSettingsPreferenceKey(moduleType), !HomeModulesUtils.belongsToEducationalTipModule(moduleType))|' chrome/browser/magic_stack/android/java/src/org/chromium/chrome/browser/magic_stack/HomeModulesConfigManager.java
+sed -i 's|private static boolean verifyPackage(Context ctx, String pkgName, byte\[\] sha256CertDigestBytes) {|& if (true) return false; |' titanium/android_config/parser/java/src/app/titanium/config/TitaniumConfParser.java
+sed -i 's|static boolean isSupported() {|& if (android.os.Build.VERSION.SDK_INT < 31) return false;|;s|LocationManager locationManager, LocationListener listener) {|& if (android.os.Build.VERSION.SDK_INT < 31) return false;|' titanium/chromium_src/services/downstream/device/geolocation/android/java/src/org/chromium/device/geolocation/CoarseLocationRequests.java
+sed -i '/private static boolean isLocalNetworkAccessPermissionRequired() {/{n;s|return true;|return Build.VERSION.SDK_INT >= 37;|}' components/permissions/android/java/src/org/chromium/components/permissions/PermissionUtil.java
 
-# sed -i 's|int ExpirationMilestoneForFlag(const char\* flag) {|int ExpirationMilestoneForFlag(const char* flag) { if ((true)) return -1;|' chrome/browser/unexpire_flags.cc
 for flag in "align-wakeups" "android-bottom-bar" "cct-open-in-browser-button-if-allowed-by-embedder" "darken-websites-checkbox-in-themes-setting" "enable-accessibility-sequential-focus" "enforce-incognito-isolation" "inline-pdf-v2" "jump-start-omnibox" "lock-controls-on-tablets-v2" "offline-auto-fetch" "use-fullscreen-insets-api"; do
     sed -i "/\"name\": \"$flag\"/,/}/ s/\"expiry_milestone\": [0-9]\+/\"expiry_milestone\": -1/" chrome/browser/flag-metadata.json
 done
-sed -i 's|newFlag(OmniboxFeatureList.OMNIBOX_SITE_SEARCH, FeatureState.ENABLED_IN_TEST);|newFlag(OmniboxFeatureList.OMNIBOX_SITE_SEARCH, FeatureState.ENABLED_IN_PROD);|' components/omnibox/common/android/java/src/org/chromium/components/omnibox/OmniboxFeatures.java # search
-sed -i 's|BASE_FEATURE(kOmniboxSiteSearch, DISABLED);|BASE_FEATURE(kOmniboxSiteSearch, ENABLED);|' components/omnibox/common/omnibox_features.cc # search
+sed -i 's|newFlag(OmniboxFeatureList.OMNIBOX_SITE_SEARCH, FeatureState.ENABLED_IN_TEST);|newFlag(OmniboxFeatureList.OMNIBOX_SITE_SEARCH, FeatureState.ENABLED_IN_PROD);|' components/omnibox/common/android/java/src/org/chromium/components/omnibox/OmniboxFeatures.java
+sed -i 's|BASE_FEATURE(kOmniboxSiteSearch, DISABLED);|BASE_FEATURE(kOmniboxSiteSearch, ENABLED);|' components/omnibox/common/omnibox_features.cc
 
 sed -i '/#if BUILDFLAG(IS_DESKTOP_ANDROID)/{
 a\
@@ -54,7 +52,6 @@ sed -i 's|ChromeAccessibilityUtil.get().isAccessibilityEnabled()|org.chromium.ui
 sed -i 's|AccessibilityState.isPerformGesturesEnabled()|(AccessibilityState.isComplexUserInteractionServiceEnabled() \|\| AccessibilityState.isTouchExplorationEnabled())|' chrome/browser/ui/messages/android/java/src/org/chromium/chrome/browser/ui/messages/snackbar/SnackbarManager.java
 
 # task
-# sed -i '0,/modelList.add(buildSettingsItem());/s//modelList.add(mMoreToolsItemBuilder.buildTaskManagerItem());modelList.add(mMoreToolsItemBuilder.buildDevToolsItem());&/' chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java
 sed -i '/BASE_FEATURE(kTaskManagerClank,/,/);/ s/base::FEATURE_DISABLED_BY_DEFAULT/base::FEATURE_ENABLED_BY_DEFAULT/' chrome/browser/task_manager/common/task_manager_features.cc
 sed -i 's|^\( *\)super.onCreate(savedInstanceState);$|\1org.chromium.chrome.browser.init.ChromeBrowserInitializer.getInstance().handleSynchronousStartup();\n&|' chrome/browser/task_manager/internal/android/java/src/org/chromium/chrome/browser/task_manager/ui/TaskManagerActivity.java
 
@@ -85,20 +82,19 @@ sed -i 's|#if BUILDFLAG(IS_ANDROID)|#if 0|' content/public/renderer/render_frame
 
 # ext: viewport
 sed -i 's|<meta name="color-scheme" content="light dark">|&\n<meta name="viewport" content="width=device-width">|' chrome/browser/resources/extensions/extensions.html
-sed -i 's|--extensions-card-width: 400px;|--extensions-card-width: 96%;|' chrome/browser/resources/extensions/item_list.css # card width
-sed -i 's|--cr-toolbar-field-width: 680px;|--cr-toolbar-field-width: 96%;|' chrome/browser/resources/extensions/shared_vars.css # page content
-sed -i 's|padding: 24px 60px 64px;|padding: 24px 0 64px;|' chrome/browser/resources/extensions/item_list.css # content wrapper
-sed -i 's|touch-action: none;|touch-action: pan-y;|' chrome/browser/resources/extensions/toggle_row.css # scroll
+sed -i 's|--extensions-card-width: 400px;|--extensions-card-width: 96%;|' chrome/browser/resources/extensions/item_list.css
+sed -i 's|--cr-toolbar-field-width: 680px;|--cr-toolbar-field-width: 96%;|' chrome/browser/resources/extensions/shared_vars.css
+sed -i 's|padding: 24px 60px 64px;|padding: 24px 0 64px;|' chrome/browser/resources/extensions/item_list.css
+sed -i 's|touch-action: none;|touch-action: pan-y;|' chrome/browser/resources/extensions/toggle_row.css
 
 # ext: mv2
 sed -i 's|uncompiled_sources_ = \[|&\n  "browser_action.json",\n  "page_action.json",|' chrome/common/extensions/api/api_sources.gni
 sed -i 's/api::webstore_private::MV2DeprecationStatus::kHardDisable)));/api::webstore_private::MV2DeprecationStatus::kNone)));/' extensions/browser/api/webstore_private/webstore_private_api.cc
 sed -i 's/bool g_allow_mv2_for_testing = false;/bool g_allow_mv2_for_testing = true;/' extensions/browser/manifest_v2_handler.cc
 
-# ext: off store
+# ext: off store + global desktop site
 sed -i '/^bool OffStoreInstallAllowedByPrefs(/a\if (const auto\& o = item.GetRequestInitiator(); o \&\& o->scheme() == "chrome-extension") return true; for (const char* d : {"addons.opera.com", "operacdn.com", "microsoftedge.microsoft.com", "edge.microsoft.com", "delivery.mp.microsoft.com"}) if (item.GetURL().DomainIs(d) || item.GetReferrerUrl().DomainIs(d)) return true;' chrome/browser/download/download_crx_util.cc
-# sed -i 's/bool g_allow_offstore_install_for_testing = false;/bool g_allow_offstore_install_for_testing = true;/' chrome/browser/download/download_crx_util.cc
-sed -i 's|public static void maybeDefaultEnableWindowSetting(Activity activity, Profile profile) {$|&WebsitePreferenceBridge.setContentSettingCustomScope(profile, ContentSettingsType.REQUEST_DESKTOP_SITE, "[*.]chromewebstore.google.com", SITE_WILDCARD, ContentSetting.ALLOW);|' chrome/browser/ui/android/desktop_site/java/src/org/chromium/chrome/browser/desktop_site/DesktopSiteUtils.java # desktop
+sed -i 's|public static void maybeDefaultEnableWindowSetting(Activity activity, Profile profile) {$|&WebsitePreferenceBridge.setContentSettingCustomScope(profile, ContentSettingsType.REQUEST_DESKTOP_SITE, SITE_WILDCARD, SITE_WILDCARD, ContentSetting.ALLOW);|' chrome/browser/ui/android/desktop_site/java/src/org/chromium/chrome/browser/desktop_site/DesktopSiteUtils.java
 
 # ext: toolbar
 sed -i '/<ViewStub/{N;N;N;N;N;N; /optional_button_stub/a\
@@ -114,10 +110,10 @@ sed -i '/\/\/ Draw the signin button if visible./i\        { View extContainer =
 
 # ext: popup
 sed -i '/public class RecyclerViewDelegate {$/a\public View getContainerView() { return mContainer; }' chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionListCoordinator.java
-sed -i '/private void showPopupOnAnchor() {/,/private void closePopup() {/ s|if (buttonView == null) {|if (false) {|' chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionListMediator.java # scoped to showPopupOnAnchor
+sed -i '/private void showPopupOnAnchor() {/,/private void closePopup() {/ s|if (buttonView == null) {|if (false) {|' chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionListMediator.java
 sed -i 's|buttonView.setIsPressed(true);|if (buttonView != null) buttonView.setIsPressed(true);|' chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionListMediator.java
-sed -i '/[[:space:]]mWindowAndroid,/!b;n;s|[[:space:]]buttonView,|buttonView != null ? buttonView : mRecyclerViewDelegate.getContainerView(),|' chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionListMediator.java # set popup anchor
-sed -i 's|new ViewRectProvider(anchorView)|& { @Override public boolean onPreDraw() { return org.chromium.ui.base.SelectFileDialog.isSelectingFile(mPopupWindowAndroid) \|\| super.onPreDraw(); } }|;s|occlusionTrackingAllowed= \*/ true) {$|& @Override public void requestPermissions(String[] permissions, org.chromium.ui.permissions.PermissionCallback callback) { windowAndroid.requestPermissions(permissions, callback); }|' chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionPopup.java # file import
+sed -i '/[[:space:]]mWindowAndroid,/!b;n;s|[[:space:]]buttonView,|buttonView != null ? buttonView : mRecyclerViewDelegate.getContainerView(),|' chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionListMediator.java
+sed -i 's|new ViewRectProvider(anchorView)|& { @Override public boolean onPreDraw() { return org.chromium.ui.base.SelectFileDialog.isSelectingFile(mPopupWindowAndroid) \|\| super.onPreDraw(); } }|;s|occlusionTrackingAllowed= \*/ true) {$|& @Override public void requestPermissions(String[] permissions, org.chromium.ui.permissions.PermissionCallback callback) { windowAndroid.requestPermissions(permissions, callback); }|' chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionPopup.java
 
 # ext: fullscreen
 sed -i 's|#include "base/android/jni_string.h"|&\n#include "ui/base/device_form_factor.h"|' chrome/browser/ui/android/extensions/extension_action_popup_contents.cc
@@ -144,7 +140,7 @@ sed -i '/^void ExtensionService::OnExtensionHostRenderProcessGone($/,/^}$/ s|^}$
 # ext: settings
 sed -i 's|"platforms": \["win", "mac"\]|"platforms": ["win", "mac", "desktop_android"]|' chrome/common/extensions/api/_manifest_features.json
 sed -i '/^#if !BUILDFLAG(IS_ANDROID)$/{N;/extensions are only available on desktop/s|^#if !BUILDFLAG(IS_ANDROID)|#if 1|}' extensions/renderer/dispatcher.cc
-sed -i 's|assert(enable_extensions)|assert(enable_extensions_core)|;s|"//chrome/browser/extensions/api/search",|&"//chrome/browser/extensions/api/settings_overrides",|;s|extensions::SessionsAPI::GetFactoryInstance();|&extensions::SettingsOverridesAPI::GetFactoryInstance();|;/#include "chrome\/browser\/extensions\/api\/sessions\/sessions_api.h"/a#include "chrome/browser/extensions/api/settings_overrides/settings_overrides_api.h"' chrome/browser/extensions/api/settings_overrides/BUILD.gn chrome/browser/extensions/api/BUILD.gn chrome/browser/extensions/api/api_browser_context_keyed_service_factories.cc # search
+sed -i 's|assert(enable_extensions)|assert(enable_extensions_core)|;s|"//chrome/browser/extensions/api/search",|&"//chrome/browser/extensions/api/settings_overrides",|;s|extensions::SessionsAPI::GetFactoryInstance();|&extensions::SettingsOverridesAPI::GetFactoryInstance();|;/#include "chrome\/browser\/extensions\/api\/sessions\/sessions_api.h"/a#include "chrome/browser/extensions/api/settings_overrides/settings_overrides_api.h"' chrome/browser/extensions/api/settings_overrides/BUILD.gn chrome/browser/extensions/api/BUILD.gn chrome/browser/extensions/api/api_browser_context_keyed_service_factories.cc
 
 # ext: dialog
 sed -i 's|.with(ModalDialogProperties.FILTER_TOUCH_FOR_SECURITY, true)|.with(ModalDialogProperties.FILTER_TOUCH_FOR_SECURITY, false)|' chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/ExtensionInstallDialogBridge.java
@@ -164,14 +160,330 @@ sed -i 's|^  "app": {$|&\n    "platforms": ["chromeos", "linux", "mac", "win"],|
 # desktop: omnibox
 sed -i 's/is_desktop_android = !!BUILDFLAG(IS_DESKTOP_ANDROID);/is_desktop_android = false;/' components/omnibox/browser/zero_suggest_verbatim_match_provider.cc
 sed -i 's/is_android_mobile = is_android_any \&\& !is_android_desktop;/is_android_mobile = is_android_any \&\& is_android_desktop;/' components/omnibox/browser/autocomplete_result.cc
-# sed -i 's|OmniboxCapabilities.hasDesktopExperience(context)|true|g' chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/FuseboxSessionState.java
 
-# desktop: menu
+# desktop: menu + ToksDesk Profiles & Developer Mode
 sed -i 's|if (!IncognitoUtils.shouldOpenIncognitoAsWindow() \|\| is|if (!shouldShowNewIncognitoWindow() \|\| is|' chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java
 sed -i 's|if (!separateIncognitoWindow \|\| is|if (!shouldShowNewIncognitoWindow() \|\| is|' chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java
-sed -i 's|<item type="id" name="manage_all_windows_menu_id" />|&<item type="id" name="incognito_toggle_menu_id" />|' chrome/android/java/res/values/ids.xml # regular
-sed -i 's|^\( *\)if (MultiWindowUtils.shouldShowManageWindowsMenu())|\1if (isIncognito \&\& MultiWindowUtils.isMultiInstanceApi31Enabled()) modelList.add(new ListItem(AppMenuHandler.AppMenuItemType.STANDARD, AppMenuItemUtils.buildModelForStandardMenuItem(mContext, getAppMenuItemTheme(), R.id.incognito_toggle_menu_id, R.string.accessibility_tabstrip_btn_incognito_toggle_incognito, R.drawable.ic_open_in_browser, false)));\n&|' chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java # regular
-sed -i 's|if (id == R.id.manage_all_windows_menu_id) {|if (id == R.id.incognito_toggle_menu_id) { int w = MultiWindowUtils.getLastAccessedWindowIdExcludingSelf(mInstanceId, PersistedInstanceType.REGULAR); if (w != INVALID_WINDOW_ID) openWindow(w, NewWindowAppSource.WINDOW_MANAGER); else openNewWindow(false); return true; } &|' chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiInstanceManagerApi31.java # regular
+sed -i 's|<item type="id" name="manage_all_windows_menu_id" />|&<item type="id" name="incognito_toggle_menu_id" /><item type="id" name="toksdesk_profile_menu_id" /><item type="id" name="toksdesk_dev_menu_id" />|' chrome/android/java/res/values/ids.xml
+sed -i 's|</messages>|  <message name="IDS_TOKSDESK_PROFILES" desc="ToksDesk Profile Manager">ToksDesk Profiles</message>\n  <message name="IDS_TOKSDESK_DEV_MODE" desc="ToksDesk Developer Mode">ToksDesk Developer Mode</message>\n</messages>|' chrome/browser/ui/android/strings/android_chrome_strings.grd
+sed -i 's|^\( *\)if (MultiWindowUtils.shouldShowManageWindowsMenu())|\1if (isIncognito \&\& MultiWindowUtils.isMultiInstanceApi31Enabled()) modelList.add(new ListItem(AppMenuHandler.AppMenuItemType.STANDARD, AppMenuItemUtils.buildModelForStandardMenuItem(mContext, getAppMenuItemTheme(), R.id.incognito_toggle_menu_id, R.string.accessibility_tabstrip_btn_incognito_toggle_incognito, R.drawable.ic_open_in_browser, false)));\n\1modelList.add(new ListItem(AppMenuHandler.AppMenuItemType.STANDARD, AppMenuItemUtils.buildModelForStandardMenuItem(mContext, getAppMenuItemTheme(), R.id.toksdesk_profile_menu_id, R.string.toksdesk_profiles, R.drawable.ic_open_in_browser, false)));\n\1modelList.add(new ListItem(AppMenuHandler.AppMenuItemType.STANDARD, AppMenuItemUtils.buildModelForStandardMenuItem(mContext, getAppMenuItemTheme(), R.id.toksdesk_dev_menu_id, R.string.toksdesk_dev_mode, R.drawable.ic_open_in_browser, false)));\n&|' chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java
+sed -i 's|if (id == R.id.manage_all_windows_menu_id) {|if (id == R.id.toksdesk_profile_menu_id) { org.chromium.chrome.browser.ToksDeskBridge.showProfileDialog(mActivity); return true; } if (id == R.id.toksdesk_dev_menu_id) { org.chromium.chrome.browser.ToksDeskBridge.showDevModeDialog(mActivity); return true; } if (id == R.id.incognito_toggle_menu_id) { int w = MultiWindowUtils.getLastAccessedWindowIdExcludingSelf(mInstanceId, PersistedInstanceType.REGULAR); if (w != INVALID_WINDOW_ID) openWindow(w, NewWindowAppSource.WINDOW_MANAGER); else openNewWindow(false); return true; } &|' chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiInstanceManagerApi31.java
+
+# ToksDesk Core Bridge: Profiles, Auto-Timezone, Cookie Cleanup, Developer Mode & AutoToks Link
+cat << 'EOF' > chrome/android/java/src/org/chromium/chrome/browser/ToksDeskBridge.java
+package org.chromium.chrome.browser;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.InputType;
+import android.webkit.CookieManager;
+import android.webkit.WebStorage;
+import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.TimeZone;
+
+public class ToksDeskBridge {
+    private static final String PREFS = "toksdesk_prefs";
+    private static final String KEY_PROFILE = "active_profile";
+    private static final String KEY_EXT_ENABLED = "ext_enabled";
+    private static final String KEY_AUTO_TZ = "auto_tz";
+    private static final String KEY_AUTO_CLEAR = "auto_clear";
+
+    public static final String PROFILE_LOCAL = "local";
+    public static final String PROFILE_VPN = "vpn";
+    public static final String PROFILE_CLEAN = "clean";
+
+    private static String sActiveTimezone = "Asia/Karachi";
+    private static String sActiveCountry = "PK";
+    private static String sActiveIp = "";
+    private static String sPendingVideoPath = "";
+    private static String sPendingTaskJson = "";
+
+    public static void onActivityReady(Activity activity, Intent intent) {
+        SharedPreferences sp = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        if (intent != null) {
+            String reqProfile = intent.getStringExtra("toksdesk_profile");
+            if (reqProfile != null && !reqProfile.isEmpty()) {
+                applyProfilePreset(activity, reqProfile);
+            }
+            if (intent.hasExtra("toksdesk_video_path")) {
+                sPendingVideoPath = intent.getStringExtra("toksdesk_video_path");
+            }
+            if (intent.hasExtra("toksdesk_task_json")) {
+                sPendingTaskJson = intent.getStringExtra("toksdesk_task_json");
+            }
+        }
+        syncMarkerFile(activity, sp.getBoolean(KEY_EXT_ENABLED, true));
+        if (sp.getBoolean(KEY_AUTO_CLEAR, false)) {
+            clearSessionData();
+        }
+        if (sp.getBoolean(KEY_AUTO_TZ, true)) {
+            syncTimezoneFromIp(activity);
+        } else {
+            sActiveTimezone = "Asia/Karachi";
+            sActiveCountry = "PK";
+            TimeZone.setDefault(TimeZone.getTimeZone("Asia/Karachi"));
+        }
+    }
+
+    public static void applyProfilePreset(Context ctx, String mode) {
+        SharedPreferences.Editor ed = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
+        ed.putString(KEY_PROFILE, mode);
+        if (PROFILE_LOCAL.equals(mode)) {
+            ed.putBoolean(KEY_EXT_ENABLED, false);
+            ed.putBoolean(KEY_AUTO_TZ, false);
+            ed.putBoolean(KEY_AUTO_CLEAR, false);
+        } else if (PROFILE_VPN.equals(mode)) {
+            ed.putBoolean(KEY_EXT_ENABLED, true);
+            ed.putBoolean(KEY_AUTO_TZ, true);
+            ed.putBoolean(KEY_AUTO_CLEAR, false);
+        } else {
+            ed.putBoolean(KEY_EXT_ENABLED, true);
+            ed.putBoolean(KEY_AUTO_TZ, true);
+            ed.putBoolean(KEY_AUTO_CLEAR, true);
+        }
+        ed.apply();
+        syncMarkerFile(ctx, !PROFILE_LOCAL.equals(mode));
+    }
+
+    private static void syncMarkerFile(Context ctx, boolean extEnabled) {
+        try {
+            File marker = new File(ctx.getDataDir(), "toksdesk_no_ext");
+            if (extEnabled) {
+                if (marker.exists()) marker.delete();
+            } else {
+                if (!marker.exists()) marker.createNewFile();
+            }
+        } catch (Exception ignored) {}
+    }
+
+    public static void clearSessionData() {
+        try {
+            CookieManager cm = CookieManager.getInstance();
+            cm.removeAllCookies(null);
+            cm.flush();
+            WebStorage.getInstance().deleteAllData();
+        } catch (Exception ignored) {}
+    }
+
+    public static void syncTimezoneFromIp(Context ctx) {
+        new Thread(() -> {
+            try {
+                URL url = new URL("http://ip-api.com/json/?fields=status,countryCode,timezone,query");
+                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                conn.setConnectTimeout(5000);
+                conn.setReadTimeout(5000);
+                BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = br.readLine()) != null) sb.append(line);
+                br.close();
+                JSONObject obj = new JSONObject(sb.toString());
+                if ("success".equals(obj.optString("status"))) {
+                    String tz = obj.optString("timezone", "Asia/Karachi");
+                    String cc = obj.optString("countryCode", "PK");
+                    String ip = obj.optString("query", "");
+                    sActiveTimezone = tz;
+                    sActiveCountry = cc;
+                    sActiveIp = ip;
+                    TimeZone.setDefault(TimeZone.getTimeZone(tz));
+                    new Handler(Looper.getMainLooper()).post(() -> {
+                        Toast.makeText(ctx, "ToksDesk: " + cc + " (" + tz + ")", Toast.LENGTH_SHORT).show();
+                        broadcastStatus(ctx);
+                    });
+                }
+            } catch (Exception ignored) {}
+        }).start();
+    }
+
+    public static void broadcastStatus(Context ctx) {
+        Intent out = new Intent("com.toksdesk.STATUS_UPDATE");
+        out.putExtra("country", sActiveCountry);
+        out.putExtra("timezone", sActiveTimezone);
+        out.putExtra("ip", sActiveIp);
+        ctx.sendBroadcast(out);
+    }
+
+    public static String getPendingVideoPath() {
+        return sPendingVideoPath;
+    }
+
+    public static String getPendingTaskJson() {
+        return sPendingTaskJson;
+    }
+
+    public static void showProfileDialog(Activity activity) {
+        SharedPreferences sp = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        String current = sp.getString(KEY_PROFILE, PROFILE_VPN);
+
+        LinearLayout root = new LinearLayout(activity);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(40, 24, 40, 16);
+
+        TextView status = new TextView(activity);
+        status.setText("Active: " + sActiveCountry + " | " + sActiveTimezone);
+        root.addView(status);
+
+        RadioGroup group = new RadioGroup(activity);
+        RadioButton rbLocal = new RadioButton(activity);
+        rbLocal.setText("1. Local Urdu Profile (No VPN/Ext, PK Time, Save Login)");
+        RadioButton rbVpn = new RadioButton(activity);
+        rbVpn.setText("2. VPN Safe Profile (VPN Ext ON, Auto Time, Save Login)");
+        RadioButton rbClean = new RadioButton(activity);
+        rbClean.setText("3. Clean Signup Profile (VPN Ext ON, Auto-Clear Cookies)");
+        group.addView(rbLocal);
+        group.addView(rbVpn);
+        group.addView(rbClean);
+        if (PROFILE_LOCAL.equals(current)) rbLocal.setChecked(true);
+        else if (PROFILE_CLEAN.equals(current)) rbClean.setChecked(true);
+        else rbVpn.setChecked(true);
+        root.addView(group);
+
+        CheckBox cbExt = new CheckBox(activity);
+        cbExt.setText("Enable Extensions (Requires Restart)");
+        cbExt.setChecked(sp.getBoolean(KEY_EXT_ENABLED, true));
+
+        CheckBox cbTz = new CheckBox(activity);
+        cbTz.setText("Auto-Sync Timezone to VPN Country");
+        cbTz.setChecked(sp.getBoolean(KEY_AUTO_TZ, true));
+
+        CheckBox cbClear = new CheckBox(activity);
+        cbClear.setText("Auto-Clear Website Cookies on Start");
+        cbClear.setChecked(sp.getBoolean(KEY_AUTO_CLEAR, false));
+
+        group.setOnCheckedChangeListener((g, id) -> {
+            if (id == rbLocal.getId()) {
+                cbExt.setChecked(false);
+                cbTz.setChecked(false);
+                cbClear.setChecked(false);
+            } else if (id == rbVpn.getId()) {
+                cbExt.setChecked(true);
+                cbTz.setChecked(true);
+                cbClear.setChecked(false);
+            } else {
+                cbExt.setChecked(true);
+                cbTz.setChecked(true);
+                cbClear.setChecked(true);
+            }
+        });
+
+        root.addView(cbExt);
+        root.addView(cbTz);
+        root.addView(cbClear);
+
+        new AlertDialog.Builder(activity)
+                .setTitle("ToksDesk Profile Manager")
+                .setView(root)
+                .setPositiveButton("Apply", (d, w) -> {
+                    String chosen = rbLocal.isChecked() ? PROFILE_LOCAL : (rbClean.isChecked() ? PROFILE_CLEAN : PROFILE_VPN);
+                    sp.edit()
+                            .putString(KEY_PROFILE, chosen)
+                            .putBoolean(KEY_EXT_ENABLED, cbExt.isChecked())
+                            .putBoolean(KEY_AUTO_TZ, cbTz.isChecked())
+                            .putBoolean(KEY_AUTO_CLEAR, cbClear.isChecked())
+                            .apply();
+                    syncMarkerFile(activity, cbExt.isChecked());
+                    if (cbClear.isChecked()) clearSessionData();
+                    if (cbTz.isChecked()) syncTimezoneFromIp(activity);
+                    else TimeZone.setDefault(TimeZone.getTimeZone("Asia/Karachi"));
+                    Toast.makeText(activity, "Profile Saved (" + chosen + ")", Toast.LENGTH_SHORT).show();
+                })
+                .setNeutralButton("Clear Cookies Now", (d, w) -> {
+                    clearSessionData();
+                    Toast.makeText(activity, "Website Cookies Cleared", Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    public static void showDevModeDialog(Activity activity) {
+        File dir = new File(activity.getFilesDir(), "toksdesk_scripts");
+        if (!dir.exists()) dir.mkdirs();
+        File signupFile = new File(dir, "signup_logic.js");
+        File uploadFile = new File(dir, "uploader_logic.js");
+
+        ScrollView scroll = new ScrollView(activity);
+        LinearLayout root = new LinearLayout(activity);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(36, 20, 36, 16);
+
+        TextView t1 = new TextView(activity);
+        t1.setText("Signup Logic (signup_logic.js):");
+        root.addView(t1);
+
+        EditText edSignup = new EditText(activity);
+        edSignup.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        edSignup.setMinLines(6);
+        edSignup.setText(readTextFile(signupFile, "// ToksDesk Signup Rules\nwindow.toksDeskSignup = function(data) {\n  console.log('Signup step', data);\n};\n"));
+        root.addView(edSignup);
+
+        TextView t2 = new TextView(activity);
+        t2.setText("Uploader Logic (uploader_logic.js):");
+        root.addView(t2);
+
+        EditText edUpload = new EditText(activity);
+        edUpload.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        edUpload.setMinLines(6);
+        edUpload.setText(readTextFile(uploadFile, "// ToksDesk Uploader Rules\nwindow.toksDeskUpload = function(data) {\n  console.log('Upload step', data);\n};\n"));
+        root.addView(edUpload);
+
+        scroll.addView(root);
+
+        new AlertDialog.Builder(activity)
+                .setTitle("ToksDesk Developer Mode")
+                .setView(scroll)
+                .setPositiveButton("Save Logic", (d, w) -> {
+                    writeTextFile(signupFile, edSignup.getText().toString());
+                    writeTextFile(uploadFile, edUpload.getText().toString());
+                    Toast.makeText(activity, "ToksDesk Logic Updated!", Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("Close", null)
+                .show();
+    }
+
+    private static String readTextFile(File f, String fallback) {
+        if (!f.exists()) return fallback;
+        try (FileInputStream fis = new FileInputStream(f)) {
+            byte[] buf = new byte[(int) f.length()];
+            int n = fis.read(buf);
+            return n > 0 ? new String(buf, 0, n, StandardCharsets.UTF_8) : fallback;
+        } catch (Exception e) {
+            return fallback;
+        }
+    }
+
+    private static void writeTextFile(File f, String content) {
+        try (FileOutputStream fos = new FileOutputStream(f)) {
+            fos.write(content.getBytes(StandardCharsets.UTF_8));
+        } catch (Exception ignored) {}
+    }
+}
+EOF
+
+sed -i 's|"java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java",|&\n  "java/src/org/chromium/chrome/browser/ToksDeskBridge.java",|' chrome/android/chrome_java_sources.gni
+sed -i 's|super.onResumeWithNative();|&\n        org.chromium.chrome.browser.ToksDeskBridge.onActivityReady(this, getIntent());|' chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 
 # crbug.com/406136787: load unpacked
 sed -i 's|ResolveResult current = queryDocument(tree, rootUri, null);|if ("com.android.externalstorage.documents".equals(mAuthority) \&\& mRelativePath.length > 0) { String rel = String.join("/", mRelativePath); ResolveResult fast = queryDocument(tree, DocumentsContract.buildDocumentUriUsingTree(tree, mTreeId.endsWith(":") ? mTreeId + rel : mTreeId + "/" + rel), null); if (fast.status == FileError.FILE_OK) return fast; }\n&|' base/android/java/src/org/chromium/base/VirtualDocumentPath.java
