@@ -1,13 +1,19 @@
 #!/bin/bash
 
-mkdir -p chrome/android/java/res_titanium_base
+mkdir -p chrome/android/java/res_titanium_base/drawable
 cp $SCRIPT_DIR/res/drawable/themed_app_icon.xml chrome/android/java/res_titanium_base/drawable/themed_app_icon.xml
 for icon in $(find chrome/android/java/res_titanium_base -type f -name '*.png'); do convert $icon -fill navy -tint 36 $icon && $SCRIPT_DIR/res/icon.sh $icon; done
 sed -i 's|<application |<application android:extractNativeLibs="false" |' chrome/android/java/AndroidManifest.xml
 sed -i 's|<data android:mimeType="message/rfc822"/>|<data android:mimeType="message/rfc822"/><data android:mimeType="application/pdf"/>|' chrome/android/java/AndroidManifest.xml
 sed -i '/com.google.ar.core.min_apk_version/d' third_party/arcore-android-sdk-client/AndroidManifest_basesplit.xml
 
-cp -r $SCRIPT_DIR/extensions/dist titanium/
+mkdir -p titanium/dist
+if [ -d "$SCRIPT_DIR/extensions/dist" ]; then
+    cp -r $SCRIPT_DIR/extensions/dist/* titanium/dist/
+else
+    cp $SCRIPT_DIR/extensions/BUILD.gn titanium/dist/BUILD.gn
+    echo "{}" > titanium/dist/bundled.json
+fi
 cp $SCRIPT_DIR/extensions/stage_bundled_extensions.inc titanium/dist/
 sed -i 's|"//components/privacy_sandbox/privacy_sandbox_attestations/preload:privacy_sandbox_attestations_assets",|&"//titanium/dist:extension_assets",|' chrome/android/BUILD.gn
 sed -i 's|if (!base::PathService::Get(base::DIR_MODULE, \&cur)) {|if (!base::PathService::Get(chrome::DIR_USER_DATA, \&cur)) {|' chrome/common/chrome_paths.cc
@@ -167,7 +173,7 @@ sed -i 's|if (!separateIncognitoWindow \|\| is|if (!shouldShowNewIncognitoWindow
 sed -i 's|<item type="id" name="manage_all_windows_menu_id" />|&<item type="id" name="incognito_toggle_menu_id" /><item type="id" name="toksdesk_profile_menu_id" /><item type="id" name="toksdesk_dev_menu_id" />|' chrome/android/java/res/values/ids.xml
 sed -i 's|</messages>|  <message name="IDS_TOKSDESK_PROFILES" desc="ToksDesk Profile Manager">ToksDesk Profiles</message>\n  <message name="IDS_TOKSDESK_DEV_MODE" desc="ToksDesk Developer Mode">ToksDesk Developer Mode</message>\n</messages>|' chrome/browser/ui/android/strings/android_chrome_strings.grd
 sed -i 's|^\( *\)if (MultiWindowUtils.shouldShowManageWindowsMenu())|\1if (isIncognito \&\& MultiWindowUtils.isMultiInstanceApi31Enabled()) modelList.add(new ListItem(AppMenuHandler.AppMenuItemType.STANDARD, AppMenuItemUtils.buildModelForStandardMenuItem(mContext, getAppMenuItemTheme(), R.id.incognito_toggle_menu_id, R.string.accessibility_tabstrip_btn_incognito_toggle_incognito, R.drawable.ic_open_in_browser, false)));\n\1modelList.add(new ListItem(AppMenuHandler.AppMenuItemType.STANDARD, AppMenuItemUtils.buildModelForStandardMenuItem(mContext, getAppMenuItemTheme(), R.id.toksdesk_profile_menu_id, R.string.toksdesk_profiles, R.drawable.ic_open_in_browser, false)));\n\1modelList.add(new ListItem(AppMenuHandler.AppMenuItemType.STANDARD, AppMenuItemUtils.buildModelForStandardMenuItem(mContext, getAppMenuItemTheme(), R.id.toksdesk_dev_menu_id, R.string.toksdesk_dev_mode, R.drawable.ic_open_in_browser, false)));\n&|' chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java
-sed -i 's|if (id == R.id.manage_all_windows_menu_id) {|if (id == R.id.toksdesk_profile_menu_id) { org.chromium.chrome.browser.ToksDeskBridge.showProfileDialog(mActivity); return true; } if (id == R.id.toksdesk_dev_menu_id) { org.chromium.chrome.browser.ToksDeskBridge.showDevModeDialog(mActivity); return true; } if (id == R.id.incognito_toggle_menu_id) { int w = MultiWindowUtils.getLastAccessedWindowIdExcludingSelf(mInstanceId, PersistedInstanceType.REGULAR); if (w != INVALID_WINDOW_ID) openWindow(w, NewWindowAppSource.WINDOW_MANAGER); else openNewWindow(false); return true; } &|' chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiInstanceManagerApi31.java
+sed -i 's|if (id == R.id.manage_all_windows_menu_id) {|if (id == R.id.toksdesk_profile_menu_id) { android.app.Activity a = org.chromium.base.ApplicationStatus.getLastTrackedFocusedActivity(); if (a != null) org.chromium.chrome.browser.ToksDeskBridge.showProfileDialog(a); return true; } if (id == R.id.toksdesk_dev_menu_id) { android.app.Activity a = org.chromium.base.ApplicationStatus.getLastTrackedFocusedActivity(); if (a != null) org.chromium.chrome.browser.ToksDeskBridge.showDevModeDialog(a); return true; } if (id == R.id.incognito_toggle_menu_id) { int w = MultiWindowUtils.getLastAccessedWindowIdExcludingSelf(mInstanceId, PersistedInstanceType.REGULAR); if (w != INVALID_WINDOW_ID) openWindow(w, NewWindowAppSource.WINDOW_MANAGER); else openNewWindow(false); return true; } &|' chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiInstanceManagerApi31.java
 
 # ToksDesk Core Bridge: Profiles, Auto-Timezone, Cookie Cleanup, Developer Mode & AutoToks Link
 cat << 'EOF' > chrome/android/java/src/org/chromium/chrome/browser/ToksDeskBridge.java
