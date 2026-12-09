@@ -3,6 +3,9 @@ set -e
 source common.sh
 set_keys
 
+git config --global user.name "ToksDesk Builder"
+git config --global user.email "builder@toksdesk.local"
+
 git -C vanadium fetch --tags --force
 export VERSION=$(git -C vanadium describe --tags --abbrev=0 2>/dev/null | grep -m1 -o '^[0-9]\+\(\.[0-9]\+\)\{3\}')
 if [ -z "$VERSION" ]; then
@@ -43,8 +46,11 @@ gclient sync -D --no-history --nohooks
 gclient runhooks
 ./build/install-build-deps.sh --no-prompt
 
+set +e
 source $SCRIPT_DIR/patch.sh
 find chrome/android/java/res_titanium_base chrome/browser/ui/android/strings -type f \( -name "*.xml" -o -name "*.grd" \) -exec sed -i 's/Titanium/ToksDesk/g' {} + 2>/dev/null || true
+set -e
+
 cp $SCRIPT_DIR/args.gn out/Default/args.gn
 gn gen out/Default
 mkdir -p out/tmp out/release
