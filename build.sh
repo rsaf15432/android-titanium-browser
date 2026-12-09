@@ -55,6 +55,7 @@ find chrome/android/java/res_titanium_base chrome/browser/ui/android/strings -ty
 set -e
 
 cp $SCRIPT_DIR/args.gn out/Default/args.gn
+sed -i -E '/^[[:space:]]*(cc_wrapper|symbol_level|blink_symbol_level|v8_symbol_level|use_thin_lto|chrome_pgo_phase|target_cpu)[[:space:]]*=/d' out/Default/args.gn
 echo "" >> out/Default/args.gn
 cat << 'EOF' >> out/Default/args.gn
 cc_wrapper = "ccache"
@@ -70,6 +71,7 @@ gn gen out/Default
 mkdir -p out/tmp out/release
 
 autoninja -C out/Default chrome_public_apk
+ccache -s
 mv $(find out/Default/apks -name 'Chrome*.apk') out/tmp/ToksDesk-$VERSION-arm64-v8a.apk
 
 export PATH=$PWD/third_party/jdk/current/bin/:$PATH
