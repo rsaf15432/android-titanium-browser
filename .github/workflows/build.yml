@@ -27,6 +27,14 @@ jobs:
         with:
           submodules: true
 
+      - name: Restore ccache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.ccache
+          key: ccache-toksdesk-${{ github.run_id }}
+          restore-keys: |
+            ccache-toksdesk-
+
       - name: Set ENV
         run: |
           chmod +x *.sh
@@ -39,6 +47,13 @@ jobs:
           STORE_TEST_JKS: ${{ secrets.STORE_TEST_JKS }}
         run: |
           ./build.sh
+
+      - name: Save ccache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.ccache
+          key: ccache-toksdesk-${{ github.run_id }}
 
       - name: Set Release File
         run: |
